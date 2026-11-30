@@ -1,15 +1,27 @@
 # Project Discovery experiment
 
-This fork evaluates Horizon as the Project Discovery MVP without changing Horizon's core pipeline. Shared discovery sources fan out to explicit `work-radar`, `personal-radar`, and `security-radar` routes where an independent score is useful. Dedicated security feeds are routed only to Security Radar so current CVEs and vendor advisories do not displace the other two digests.
+Этот fork проверяет Horizon как Project Discovery MVP. Work Radar теперь ищет
+AIOps и AI-трансформацию инженерных и операционных процессов. Platform Radar
+оценивает платформы разработки, DevOps, IDP, DevEx и delivery. Его внутренний ID
+`personal-radar` сохранён для совместимости конфигурации и истории. Security
+Radar сохраняет фокус на безопасности и актуальных CVE.
+
+Источники и результаты проверки RSS описаны в [radar-sources.md](radar-sources.md).
+Критерии оценки изменены в профилях, без изменения основного pipeline.
+GitHub discovery независимо оценивает кандидата во всех трёх профилях через
+`fan_out_profiles`. В остальных источниках список `profile` задаёт кандидатов:
+классификатор выбирает один профиль. Это не независимая оценка во всех радарах.
 
 ## Boundaries
 
 - OpenRouter is the only LLM endpoint; no Ollama or laptop connectivity is required.
-- The example uses a small public source set aligned with platform engineering,
-  SRE, networking, and self-hosting: Deckhouse, Kubernetes, NetBird, wg-easy,
-  the Kubernetes and selfh.st feeds, and DevOps FM. Security Radar adds official
-  CISA, Ubuntu Security Notices, GitHub Security, and Google Project Zero feeds.
-  Private channels belong in an untracked runtime configuration.
+- AI primary sources and engineering publications supplement general technology
+  news. Fixed infrastructure releases, Kubernetes, Backstage and selfh.st route
+  to Platform Radar. Broad sources use candidate routing by subject; dedicated
+  advisories and security publications route to Security Radar.
+- Public Telegram collection uses an explicit channel allowlist and web previews,
+  without account credentials. It does not enumerate subscriptions or access
+  private channels. The MTProto collector remains disabled.
 - Security Radar prioritizes fresh, actionable CVEs with affected-version,
   exploitation, and remediation evidence. Its score is review priority, not
   proof that the deployed environment is vulnerable.
@@ -55,7 +67,7 @@ uv run horizon --config data/config.radars.example.json --hours 24
 
 The digest is written to `data/summaries/horizon-YYYY-MM-DD-ru.md`.
 
-## Compare Work and Personal Radar
+## Compare Work and Platform Radar
 
 ```bash
 uv run python scripts/compare_radars.py \
@@ -64,6 +76,11 @@ uv run python scripts/compare_radars.py \
 ```
 
 Review paired URLs, score deltas, and the explanation/unknowns in both sections. Review Security Radar separately for CVE freshness, affected-version evidence, exploit status, and actionable remediation. Only after several representative runs should the experiment decide whether the single 0-10 score is sufficient, whether additional collector fan-out is needed, and whether PostgreSQL or feedback is justified.
+
+The comparison helper accepts both current names and historical Work/Personal
+headings. `--platform-name` is the preferred option; `--personal-name` remains
+an alias for existing commands. Scores before and after the profile change use
+different criteria and should not be treated as a single time series.
 
 ## Container image
 

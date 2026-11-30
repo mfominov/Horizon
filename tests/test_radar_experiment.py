@@ -58,84 +58,98 @@ def test_radar_config_uses_openrouter_and_three_explicit_profiles(monkeypatch):
     registry.validate_source_references(config.sources.model_dump(mode="json"))
 
 
-def test_experiment_routes_shared_and_security_sources(monkeypatch):
+def test_experiment_routes_ai_platform_and_security_sources(monkeypatch):
     config = load_radar_config(monkeypatch)
-
-    shared_profiles = {"work-radar", "personal-radar"}
     all_profiles = {"work-radar", "personal-radar", "security-radar"}
-    security_feed_urls = {
-        "https://www.cisa.gov/cybersecurity-advisories/all.xml",
-        "https://ubuntu.com/security/notices/rss.xml",
-        "https://github.blog/security/feed/",
-        "https://googleprojectzero.blogspot.com/feeds/posts/default",
-        "https://www.debian.org/security/dsa-long",
-        "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml",
-        "https://habr.com/ru/rss/hubs/infosecurity/articles/?fl=ru",
-        "https://www.opennet.ru/opennews/opennews_6.rss",
-    }
 
-    def route_profiles(route):
+    def routes(route):
         return set(route) if isinstance(route, list) else {route}
 
-    github_routes: dict[tuple[str, str], set[str]] = {}
-    github_discovery = None
-    for source in config.sources.github:
-        if source.type == "personalized_discovery":
-            github_discovery = source
-        else:
-            github_routes.setdefault((source.owner, source.repo), set()).add(
-                source.profile
-            )
+    releases = [s for s in config.sources.github if s.type == "repo_releases"]
+    assert all(s.profile == "personal-radar" for s in releases)
+    assert {("backstage", "backstage"), ("argoproj", "argo-cd"),
+            ("crossplane", "crossplane"), ("cilium", "cilium"),
+            ("open-telemetry", "opentelemetry-collector")} <= {
+                (s.owner, s.repo) for s in releases
+            }
+    discovery = next(s for s in config.sources.github if s.type == "personalized_discovery")
+    assert discovery.fan_out_profiles
+    assert routes(discovery.profile) == all_profiles
+    assert discovery.seed_sources == ["watched", "starred"]
+    assert discovery.max_search_queries <= 10
 
-    rss_routes: dict[str, set[str]] = {}
-    for source in config.sources.rss:
-        rss_routes.setdefault(str(source.url), set()).update(
-            route_profiles(source.profile)
+    feeds = {s.name: s for s in config.sources.rss}
+    assert len(feeds) == len(config.sources.rss)
+    assert routes(feeds["OpenNET"].profile) == {"personal-radar", "security-radar"}
+    assert feeds["Kubernetes Blog"].profile == "personal-radar"
+    assert feeds["selfh.st"].profile == "personal-radar"
+    for name in ("TechCrunch", "The Verge", "GitHub Changelog", "Cloudflare Blog"):
+        assert routes(feeds[name].profile) == all_profiles
+        assert feeds[name].enabled
+    for name in ("OpenAI News", "Google DeepMind"):
+        assert feeds[name].profile == "work-radar"
+        assert feeds[name].enabled
+    assert feeds["Backstage Blog"].profile == "personal-radar"
+    for name in ("Debian Security Advisories", "Kubernetes Official CVE Feed",
+                 "Ubuntu Security Notices", "CISA Cybersecurity Advisories",
+                 "Microsoft Security Response Center", "PortSwigger Research",
+                 "Trail of Bits", "BleepingComputer", "Krebs on Security"):
+        assert feeds[name].profile == "security-radar"
+        assert feeds[name].enabled
+    for name in ("WIRED", "Ars Technica", "Martin Fowler", "AWS Architecture",
+                 "AWS Cloud Operations", "AWS Security", "AWS What's New",
+                 "The Hacker News"):
+        assert not feeds[name].enabled
+
+    for source in (config.sources.hackernews, config.sources.ossinsight,
+                   config.sources.google_news, config.sources.linkedin):
+        assert routes(source.profile) == all_profiles
+    assert {s.channel for s in config.sources.telegram.channels} == {"devops_fm", "poxek"}
+    assert all(routes(s.profile) == all_profiles for s in config.sources.telegram.channels)
+    assert not config.sources.telegram_user.enabled
+
+
+def test_current_profiles_render_three_paginated_source_linked_notifications(monkeypatch):
+    from src.ai.summarizer import DailySummarizer
+    from src.services.webhook import WebhookNotifier, _rendered_message_length
+
+    config = load_radar_config(monkeypatch)
+    registry = ProfileRegistry.load(ROOT / "profiles", config.processing.default_profile)
+    config.webhook.platform = "telegram"
+    config.webhook.delivery = "profile_overviews"
+    config.webhook.profile_message_char_limit = 3500
+    summarizer = DailySummarizer(registry.names, config.digest.profile_order)
+    items = [
+        ContentItem(
+            id=f"{profile}:{number}", source_type=SourceType.RSS,
+            title=f"Материал {number}: " + "Практическое применение " * 10,
+            url=f"https://example.com/{profile}/{number}",
+            published_at=datetime.now(timezone.utc), profile=profile,
+            processing=ProcessingResult(
+                classification=ClassificationResult(profile=profile, method="source_override"),
+                analysis=ContentAnalysis(score=8, reason="Evidence", summary="Summary"),
+            ),
         )
-
-    telegram_routes: dict[str, set[str]] = {}
-    for source in config.sources.telegram.channels:
-        telegram_routes.setdefault(source.channel, set()).update(
-            route_profiles(source.profile)
-        )
-
-    reddit_routes = {
-        source.subreddit: route_profiles(source.profile)
-        for source in config.sources.reddit.subreddits
-    }
-
-    assert set(github_routes) == {
-        ("deckhouse", "deckhouse"),
-        ("kubernetes", "kubernetes"),
-        ("netbirdio", "netbird"),
-        ("wg-easy", "wg-easy"),
-    }
-    assert set(rss_routes) == {
-        "https://kubernetes.io/feed.xml",
-        "https://selfh.st/rss/",
-        "https://www.cncf.io/feed/",
-        "https://grafana.com/blog/index.xml",
-        "https://blog.cloudflare.com/rss/",
-    } | security_feed_urls
-    assert set(telegram_routes) == {"devops_fm"}
-    assert set(reddit_routes) == {"devops", "selfhosted"}
-    assert all(route == shared_profiles for route in github_routes.values())
-    assert all(
-        route == shared_profiles
-        for url, route in rss_routes.items()
-        if url not in security_feed_urls
+        for profile in config.digest.profile_order for number in range(30)
+    ]
+    messages = WebhookNotifier(config.webhook).build_daily_summary_messages(
+        summary="", important_items=items, all_items_count=90,
+        date="2026-11-30", lang="ru", summarizer=summarizer,
     )
-    assert all(rss_routes[url] == {"security-radar"} for url in security_feed_urls)
-    assert all(route == shared_profiles for route in telegram_routes.values())
-    assert all(route == shared_profiles for route in reddit_routes.values())
-    assert github_discovery is not None
-    assert route_profiles(github_discovery.profile) == all_profiles
-    assert github_discovery.seed_sources == ["watched", "starred"]
-    assert github_discovery.max_search_queries <= 10
-    assert github_discovery.fan_out_profiles is True
-    assert route_profiles(config.sources.hackernews.profile) == shared_profiles
-    assert route_profiles(config.sources.ossinsight.profile) == shared_profiles
-    assert route_profiles(config.sources.google_news.profile) == shared_profiles
+    expected_names = {
+        "work-radar": "Work Radar — AIOps и трансформация",
+        "personal-radar": "Platform Radar",
+        "security-radar": "Security Radar",
+    }
+    for profile, name in expected_names.items():
+        pages = [m for m in messages if m["item_profile"] == profile]
+        assert len(pages) > 1
+        assert all(name in m["message_title"] for m in pages)
+        joined = "\n".join(m["summary"] for m in pages)
+        for number in range(30):
+            assert joined.count(f"(https://example.com/{profile}/{number})") == 1
+    assert all(_rendered_message_length(m["summary"], "telegram") <= 3500 for m in messages)
+    assert "Personal Radar" not in "\n".join(m["summary"] for m in messages)
 
 
 def test_cross_source_dedup_keeps_same_url_for_independent_radars():

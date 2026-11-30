@@ -1,8 +1,8 @@
 {
   "id": "work-radar",
-  "name": "Work Radar",
+  "name": "Work Radar — AIOps & Transformation",
   "display_names": {
-    "ru": "Work Radar"
+    "ru": "Work Radar — AIOps и трансформация"
   },
   "match": "match.md",
   "analysis": "analysis.md",
