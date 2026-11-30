@@ -423,6 +423,384 @@
           "fetch_limit": 4,
           "category": "devops",
           "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "openlibrecommunity",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "pangolindb",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "meetup_MKB",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "troubleperf",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "bekon_conf",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devops_architecture",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "r9yo11yp9e",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "deckhouse_news",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "k8sjust",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "luntry_official",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "kubernative",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "realmanual",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "proger3",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "gitgate",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "Positive_Technologies",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "i_DevOps",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "codescoring",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "postgres_pro",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "soldatov_in_telegram",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "avleonovrus",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "net_arch",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "bashdays",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "ctobtch",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "srv_admin",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "Wylsared",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "usher2",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devopslibrary",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devopsina",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devops_deflope",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "monitorim_it",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "k8security",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "DOFH_ru",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devsecops_weekly",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "profunctor_io",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "slivaker_it",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "devopsslib",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "WMXWAS",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "it_secur",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "codeby_sec",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "github",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "Selectel",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "SysadminNotes",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "tech_b0lt_Genona",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "IT_Friday",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "SafetyJacket",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "deusops",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "und3rc0nf",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "kokuykin",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "pwnai",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "azalio_tech",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "talismanovIT",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "Kubernetes_Likhachev",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "opennet_ru",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
+        },
+        {
+          "channel": "sre_community",
+          "enabled": true,
+          "fetch_limit": 10,
+          "category": "telegram-news",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
         }
       ]
     },

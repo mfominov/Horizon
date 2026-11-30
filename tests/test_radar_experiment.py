@@ -104,7 +104,11 @@ def test_experiment_routes_ai_platform_and_security_sources(monkeypatch):
     for source in (config.sources.hackernews, config.sources.ossinsight,
                    config.sources.google_news, config.sources.linkedin):
         assert routes(source.profile) == all_profiles
-    assert {s.channel for s in config.sources.telegram.channels} == {"devops_fm", "poxek"}
+    channels = config.sources.telegram.channels
+    handles = [s.channel.casefold() for s in channels]
+    assert len(handles) == len(set(handles)) == 56
+    assert {"devops_fm", "poxek", "pwnai", "deckhouse_news", "github"} <= set(handles)
+    assert all(s.enabled and 1 <= s.fetch_limit <= 10 for s in channels)
     assert all(routes(s.profile) == all_profiles for s in config.sources.telegram.channels)
     assert not config.sources.telegram_user.enabled
 
