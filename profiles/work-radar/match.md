@@ -1,5 +1,5 @@
-# Work Radar profile
+# Work Radar — AIOps and transformation
 
-Use this profile for projects, tools, releases, and practices that may matter to enterprise DevOps, SRE, platform engineering, infrastructure automation, security, observability, or software delivery.
+Select AI-assisted operations, incident response, diagnosis, observability, remediation, engineering agents, knowledge automation, and AI adoption that changes how teams work. Include model and product announcements when they enable a concrete operational or organizational use case. Enterprise AI transformation, measurable outcomes, adoption constraints and evaluation practices belong here.
 
-The source is explicitly routed here for an independent Work Radar score. Do not reject an item only because it is also suitable for a home lab or personal experiment.
+Generic Kubernetes, CI/CD and developer-platform implementation belongs primarily to personal-radar. Vulnerabilities and defensive investigations belong primarily to security-radar. Classify each article by its substance, not the publisher. Routine fundraising, consumer gadget deals and unspecific AI marketing have weak fit.

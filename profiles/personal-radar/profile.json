@@ -1,8 +1,8 @@
 {
   "id": "personal-radar",
-  "name": "Personal Radar",
+  "name": "Platform Radar",
   "display_names": {
-    "ru": "Personal Radar"
+    "ru": "Platform Radar"
   },
   "match": "match.md",
   "analysis": "analysis.md",

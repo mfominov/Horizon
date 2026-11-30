@@ -1,17 +1,15 @@
 # Evaluation goal
 
-Score how attractive this item is for a personal home lab, self-hosting, learning, or automation experiment.
+Score practical value for building and operating development platforms, DevOps workflows and IDPs, from 0 to 10.
 
 # Weighted criteria
 
-- Technical novelty and personal learning value: 30%.
-- Self-hosting capability: 25%.
-- Ease of launch and experimentation: 20%.
-- Automation potential: 15%.
-- Operating cost: 10%.
+- Platform engineering, DevOps or IDP relevance: 30%.
+- Developer experience, self-service and delivery improvement: 25%.
+- Architecture, integration and implementation detail: 20%.
+- Operational maturity, maintainability and upgrade implications: 15%.
+- Evidence quality and clarity of adoption constraints: 10%.
 
 # Scoring guidance
 
-Return a score from 0 to 10. Apply the weights consistently. A 9-10 item is compelling and practical to try; 7-8 deserves a near-term experiment; 5-6 is interesting but conditional; 3-4 has high friction or weak personal value; 0-2 is noise or clearly unsuitable.
-
-Do not assume self-hosting, low cost, or easy setup when the source does not show it. State decisive evidence and unknowns in the reason. Use three to five specific tags.
+9-10 has compelling, actionable platform value; 7-8 deserves near-term review; 5-6 is conditional; 3-4 has weak fit or insufficient detail; 0-2 is unrelated. Prefer concrete implementation, platform integration, migration and breaking-change information. Do not reward a project merely for being self-hosted or inexpensive. Do not infer production readiness, licensing or security from popularity. Explain decisive facts and unknowns, with 3-5 tags.

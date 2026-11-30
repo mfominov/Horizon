@@ -16,15 +16,15 @@
     "default_profile": "work-radar",
     "profile_settings": {
       "work-radar": {
-        "threshold": 0.0,
+        "threshold": 0,
         "topic_dedup": false
       },
       "personal-radar": {
-        "threshold": 0.0,
+        "threshold": 0,
         "topic_dedup": false
       },
       "security-radar": {
-        "threshold": 0.0,
+        "threshold": 0,
         "topic_dedup": false
       }
     }
@@ -46,21 +46,7 @@
         "owner": "deckhouse",
         "repo": "deckhouse",
         "enabled": true,
-        "profile": "work-radar"
-      },
-      {
-        "type": "repo_releases",
-        "owner": "deckhouse",
-        "repo": "deckhouse",
-        "enabled": true,
         "profile": "personal-radar"
-      },
-      {
-        "type": "repo_releases",
-        "owner": "kubernetes",
-        "repo": "kubernetes",
-        "enabled": true,
-        "profile": "work-radar"
       },
       {
         "type": "repo_releases",
@@ -74,13 +60,6 @@
         "owner": "netbirdio",
         "repo": "netbird",
         "enabled": true,
-        "profile": "work-radar"
-      },
-      {
-        "type": "repo_releases",
-        "owner": "netbirdio",
-        "repo": "netbird",
-        "enabled": true,
         "profile": "personal-radar"
       },
       {
@@ -88,12 +67,40 @@
         "owner": "wg-easy",
         "repo": "wg-easy",
         "enabled": true,
-        "profile": "work-radar"
+        "profile": "personal-radar"
       },
       {
         "type": "repo_releases",
-        "owner": "wg-easy",
-        "repo": "wg-easy",
+        "owner": "backstage",
+        "repo": "backstage",
+        "enabled": true,
+        "profile": "personal-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "argoproj",
+        "repo": "argo-cd",
+        "enabled": true,
+        "profile": "personal-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "crossplane",
+        "repo": "crossplane",
+        "enabled": true,
+        "profile": "personal-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "cilium",
+        "repo": "cilium",
+        "enabled": true,
+        "profile": "personal-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "open-telemetry",
+        "repo": "opentelemetry-collector",
         "enabled": true,
         "profile": "personal-radar"
       },
@@ -120,7 +127,7 @@
       "fetch_top_stories": 30,
       "min_score": 50,
       "category": "engineering-news",
-      "profile": ["work-radar", "personal-radar"]
+      "profile": ["work-radar", "personal-radar", "security-radar"]
     },
     "rss": [
       {
@@ -148,32 +155,18 @@
         "name": "OpenNET",
         "url": "https://www.opennet.ru/opennews/opennews_6.rss",
         "enabled": true,
-        "category": "security-context",
-        "profile": "security-radar"
+        "category": "infrastructure-news",
+        "profile": ["personal-radar", "security-radar"]
       },
       {
-        "name": "Kubernetes Blog — Work",
-        "url": "https://kubernetes.io/feed.xml",
-        "enabled": true,
-        "category": "platform-engineering",
-        "profile": "work-radar"
-      },
-      {
-        "name": "Kubernetes Blog — Personal",
+        "name": "Kubernetes Blog",
         "url": "https://kubernetes.io/feed.xml",
         "enabled": true,
         "category": "platform-engineering",
         "profile": "personal-radar"
       },
       {
-        "name": "selfh.st — Work",
-        "url": "https://selfh.st/rss/",
-        "enabled": true,
-        "category": "self-hosting",
-        "profile": "work-radar"
-      },
-      {
-        "name": "selfh.st — Personal",
+        "name": "selfh.st",
         "url": "https://selfh.st/rss/",
         "enabled": true,
         "category": "self-hosting",
@@ -198,7 +191,7 @@
         "url": "https://blog.cloudflare.com/rss/",
         "enabled": true,
         "category": "infrastructure",
-        "profile": ["work-radar", "personal-radar"]
+        "profile": ["work-radar", "personal-radar", "security-radar"]
       },
       {
         "name": "CISA Cybersecurity Advisories",
@@ -227,11 +220,172 @@
         "enabled": true,
         "category": "vulnerability-research",
         "profile": "security-radar"
+      },
+      {
+        "name": "TechCrunch",
+        "url": "https://techcrunch.com/feed/",
+        "enabled": true,
+        "category": "technology-news",
+        "profile": ["work-radar", "personal-radar", "security-radar"]
+      },
+      {
+        "name": "The Verge",
+        "url": "https://www.theverge.com/rss/index.xml",
+        "enabled": true,
+        "category": "technology-news",
+        "profile": ["work-radar", "personal-radar", "security-radar"]
+      },
+      {
+        "name": "WIRED",
+        "url": "https://www.wired.com/feed/rss",
+        "enabled": false,
+        "category": "technology-news",
+        "profile": ["work-radar", "personal-radar", "security-radar"]
+      },
+      {
+        "name": "Ars Technica",
+        "url": "https://feeds.arstechnica.com/arstechnica/index",
+        "enabled": false,
+        "category": "technology-news",
+        "profile": ["work-radar", "personal-radar", "security-radar"]
+      },
+      {
+        "name": "MIT Technology Review",
+        "url": "https://www.technologyreview.com/feed/",
+        "enabled": true,
+        "category": "ai-transformation",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "Simon Willison",
+        "url": "https://simonwillison.net/atom/everything/",
+        "enabled": true,
+        "category": "applied-ai",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "Hugging Face",
+        "url": "https://huggingface.co/blog/feed.xml",
+        "enabled": true,
+        "category": "applied-ai",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "OpenAI News",
+        "url": "https://openai.com/news/rss.xml",
+        "enabled": true,
+        "category": "ai-transformation",
+        "profile": "work-radar"
+      },
+      {
+        "name": "Google DeepMind",
+        "url": "https://deepmind.google/blog/rss.xml",
+        "enabled": true,
+        "category": "ai-transformation",
+        "profile": "work-radar"
+      },
+      {
+        "name": "Martin Fowler",
+        "url": "https://martinfowler.com/feed.atom",
+        "enabled": false,
+        "category": "engineering-practices",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "The Pragmatic Engineer",
+        "url": "https://blog.pragmaticengineer.com/rss/",
+        "enabled": true,
+        "category": "engineering-practices",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "GitHub Changelog",
+        "url": "https://github.blog/changelog/feed/",
+        "enabled": true,
+        "category": "developer-platform",
+        "profile": ["work-radar", "personal-radar", "security-radar"]
+      },
+      {
+        "name": "Backstage Blog",
+        "url": "https://backstage.io/blog/rss.xml",
+        "enabled": true,
+        "category": "idp",
+        "profile": "personal-radar"
+      },
+      {
+        "name": "AWS Architecture",
+        "url": "https://aws.amazon.com/blogs/architecture/feed/",
+        "enabled": false,
+        "category": "platform-engineering",
+        "profile": "personal-radar"
+      },
+      {
+        "name": "AWS Cloud Operations",
+        "url": "https://aws.amazon.com/blogs/mt/feed/",
+        "enabled": false,
+        "category": "cloud-operations",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "AWS Security",
+        "url": "https://aws.amazon.com/blogs/security/feed/",
+        "enabled": false,
+        "category": "security-advisory",
+        "profile": "security-radar"
+      },
+      {
+        "name": "AWS What's New",
+        "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+        "enabled": false,
+        "category": "cloud-platform",
+        "profile": ["work-radar", "personal-radar"]
+      },
+      {
+        "name": "Microsoft Security Response Center",
+        "url": "https://api.msrc.microsoft.com/update-guide/rss",
+        "enabled": true,
+        "category": "security-advisory",
+        "profile": "security-radar"
+      },
+      {
+        "name": "PortSwigger Research",
+        "url": "https://portswigger.net/research/rss",
+        "enabled": true,
+        "category": "vulnerability-research",
+        "profile": "security-radar"
+      },
+      {
+        "name": "Trail of Bits",
+        "url": "https://blog.trailofbits.com/feed/",
+        "enabled": true,
+        "category": "vulnerability-research",
+        "profile": "security-radar"
+      },
+      {
+        "name": "BleepingComputer",
+        "url": "https://www.bleepingcomputer.com/feed/",
+        "enabled": true,
+        "category": "security-news",
+        "profile": "security-radar"
+      },
+      {
+        "name": "Krebs on Security",
+        "url": "https://krebsonsecurity.com/feed/",
+        "enabled": true,
+        "category": "security-news",
+        "profile": "security-radar"
+      },
+      {
+        "name": "The Hacker News",
+        "url": "https://feeds.feedburner.com/TheHackersNews",
+        "enabled": false,
+        "category": "security-news",
+        "profile": "security-radar"
       }
     ],
     "reddit": {
       "enabled": true,
-      "request_delay_sec": 5.0,
+      "request_delay_sec": 5,
       "subreddits": [
         {
           "subreddit": "devops",
@@ -257,18 +411,18 @@
       "enabled": true,
       "channels": [
         {
-          "channel": "devops_fm",
+          "channel": "poxek",
           "enabled": true,
-          "fetch_limit": 4,
-          "category": "devops",
-          "profile": "work-radar"
+          "fetch_limit": 10,
+          "category": "security-context",
+          "profile": ["work-radar", "personal-radar", "security-radar"]
         },
         {
           "channel": "devops_fm",
           "enabled": true,
           "fetch_limit": 4,
           "category": "devops",
-          "profile": "personal-radar"
+          "profile": ["work-radar", "personal-radar", "security-radar"]
         }
       ]
     },
@@ -286,26 +440,26 @@
       "state_path": "data/linkedin_telegram_offset.json",
       "fetch_limit": 100,
       "category": "linkedin-inbox",
-      "profile": ["work-radar", "personal-radar"]
+      "profile": ["work-radar", "personal-radar", "security-radar"]
     },
     "ossinsight": {
       "enabled": true,
       "period": "past_24_hours",
       "languages": ["All", "Go", "Python", "TypeScript"],
-      "keywords": ["platform", "kubernetes", "observability", "sre", "self-hosted", "devops"],
+      "keywords": ["aiops", "agents", "platform", "idp", "developer platform", "kubernetes", "observability", "sre", "devops", "security"],
       "min_stars": 10,
       "max_items": 20,
       "category": "oss-trending",
-      "profile": ["work-radar", "personal-radar"]
+      "profile": ["work-radar", "personal-radar", "security-radar"]
     },
     "google_news": {
       "enabled": true,
-      "query": "(\"platform engineering\" OR SRE OR Kubernetes OR \"self-hosted\")",
+      "query": "(\"AIOps\" OR \"AI transformation\" OR \"platform engineering\" OR \"internal developer platform\" OR \"DevEx\" OR Kubernetes)",
       "language": "en",
       "country": "US",
       "max_results": 25,
       "category": "industry-news",
-      "profile": ["work-radar", "personal-radar"]
+      "profile": ["work-radar", "personal-radar", "security-radar"]
     }
   },
   "collection": {
@@ -316,9 +470,21 @@
     "group_by": "profile",
     "profile_order": ["work-radar", "personal-radar", "security-radar"],
     "category_groups": {
-      "work": {"name": "Work Radar", "limit": 30, "categories": ["work-radar"]},
-      "personal": {"name": "Personal Radar", "limit": 30, "categories": ["personal-radar"]},
-      "security": {"name": "Security Radar", "limit": 30, "categories": ["security-radar"]}
+      "work": {
+        "name": "Work Radar — AIOps и трансформация",
+        "limit": 30,
+        "categories": ["work-radar"]
+      },
+      "personal": {
+        "name": "Platform Radar",
+        "limit": 30,
+        "categories": ["personal-radar"]
+      },
+      "security": {
+        "name": "Security Radar",
+        "limit": 30,
+        "categories": ["security-radar"]
+      }
     },
     "default_group": "other",
     "default_group_limit": null

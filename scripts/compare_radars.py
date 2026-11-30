@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Work Radar and Personal Radar scores in a Horizon Markdown digest."""
+"""Compare Work Radar and Platform Radar scores in a Horizon Markdown digest."""
 
 from __future__ import annotations
 
@@ -11,6 +11,10 @@ from urllib.parse import urldefrag
 
 
 SECTION_RE = re.compile(r"^## (?P<name>.+?)\s*$", re.MULTILINE)
+PROFILE_ALIASES = (
+    {"Work Radar", "Work Radar — AIOps & Transformation", "Work Radar — AIOps и трансформация"},
+    {"Personal Radar", "Platform Radar"},
+)
 ITEM_RE = re.compile(
     r"^### \[(?P<title>(?:\\.|[^\]])+)\]\((?P<url>https?://[^)]+)\) "
     r"⭐️? (?P<score>\d+(?:\.\d+)?)/10\s*$",
@@ -27,8 +31,16 @@ class RadarItem:
 
 def parse_profile(markdown: str, profile_name: str) -> dict[str, RadarItem]:
     sections = list(SECTION_RE.finditer(markdown))
+    # Prefer an explicitly requested heading if a digest contains both generations.
+    names = {section.group("name").strip() for section in sections}
+    accepted_names = {profile_name}
+    if profile_name not in names:
+        accepted_names = next(
+            (aliases for aliases in PROFILE_ALIASES if profile_name in aliases),
+            accepted_names,
+        )
     for index, section in enumerate(sections):
-        if section.group("name").strip() != profile_name:
+        if section.group("name").strip() not in accepted_names:
             continue
         end = sections[index + 1].start() if index + 1 < len(sections) else len(markdown)
         body = markdown[section.end() : end]
@@ -52,7 +64,7 @@ def render_comparison(
     lines = [
         "# Radar comparison",
         "",
-        "| Project | Work | Personal | Delta (Work − Personal) |",
+        "| Project | Work | Platform | Delta (Work − Platform) |",
         "|---|---:|---:|---:|",
     ]
     for key in keys:
@@ -71,7 +83,7 @@ def render_comparison(
             "",
             f"Compared URLs: {sum(1 for key in keys if key in work_items and key in personal_items)}.",
             f"Work-only URLs: {sum(1 for key in keys if key in work_items and key not in personal_items)}.",
-            f"Personal-only URLs: {sum(1 for key in keys if key in personal_items and key not in work_items)}.",
+            f"Platform-only URLs: {sum(1 for key in keys if key in personal_items and key not in work_items)}.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -81,14 +93,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("digest", type=Path, help="Horizon Markdown digest")
     parser.add_argument("--work-name", default="Work Radar")
-    parser.add_argument("--personal-name", default="Personal Radar")
+    parser.add_argument("--platform-name", "--personal-name", dest="platform_name", default="Platform Radar")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
     markdown = args.digest.read_text(encoding="utf-8")
     result = render_comparison(
         parse_profile(markdown, args.work_name),
-        parse_profile(markdown, args.personal_name),
+        parse_profile(markdown, args.platform_name),
     )
     if args.output:
         args.output.write_text(result, encoding="utf-8")
