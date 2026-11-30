@@ -2,13 +2,34 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.models import Config, ContentItem, SourceType
+from src.models import Config, ContentItem, SourceType, ClassificationResult, ContentAnalysis, ProcessingResult
 from src.orchestrator import HorizonOrchestrator
 from src.processing import ProfileRegistry
 from src.storage.manager import _expand_env_vars
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_each_radar_retains_30_items_despite_other_profile_scores(monkeypatch):
+    config = load_radar_config(monkeypatch)
+    orchestrator = object.__new__(HorizonOrchestrator)
+    orchestrator.config = config
+    items = []
+    for index, profile in enumerate(config.digest.profile_order):
+        for ordinal in range(35):
+            items.append(ContentItem(
+                id=f"{profile}:{ordinal}", source_type=SourceType.RSS,
+                title="Example", url="https://example.com", published_at=datetime.now(timezone.utc),
+                profile=profile, processing=ProcessingResult(
+                    classification=ClassificationResult(profile=profile, method="source_override"),
+                    analysis=ContentAnalysis(score=9-index, reason="Evidence", summary="Summary"),
+                ),
+            ))
+    result = orchestrator.apply_balanced_digest(items, log=False)
+    assert len(result.items) == 90
+    for profile in config.digest.profile_order:
+        assert sum(item.profile == profile for item in result.items) == 30
 
 
 def load_radar_config(monkeypatch) -> Config:
@@ -47,6 +68,10 @@ def test_experiment_routes_shared_and_security_sources(monkeypatch):
         "https://ubuntu.com/security/notices/rss.xml",
         "https://github.blog/security/feed/",
         "https://googleprojectzero.blogspot.com/feeds/posts/default",
+        "https://www.debian.org/security/dsa-long",
+        "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml",
+        "https://habr.com/ru/rss/hubs/infosecurity/articles/?fl=ru",
+        "https://www.opennet.ru/opennews/opennews_6.rss",
     }
 
     def route_profiles(route):

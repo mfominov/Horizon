@@ -33,6 +33,13 @@
     "icon_style": "emoji"
   },
   "sources": {
+    "security": {
+      "enabled": true,
+      "kev_enabled": true,
+      "github_advisories_enabled": true,
+      "ecosystems": ["go", "pip", "npm", "actions"],
+      "profile": "security-radar"
+    },
     "github": [
       {
         "type": "repo_releases",
@@ -116,6 +123,34 @@
       "profile": ["work-radar", "personal-radar"]
     },
     "rss": [
+      {
+        "name": "Debian Security Advisories",
+        "url": "https://www.debian.org/security/dsa-long",
+        "enabled": true,
+        "category": "cve",
+        "profile": "security-radar"
+      },
+      {
+        "name": "Kubernetes Official CVE Feed",
+        "url": "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml",
+        "enabled": true,
+        "category": "cve",
+        "profile": "security-radar"
+      },
+      {
+        "name": "Habr Information Security",
+        "url": "https://habr.com/ru/rss/hubs/infosecurity/articles/?fl=ru",
+        "enabled": true,
+        "category": "security-context",
+        "profile": "security-radar"
+      },
+      {
+        "name": "OpenNET",
+        "url": "https://www.opennet.ru/opennews/opennews_6.rss",
+        "enabled": true,
+        "category": "security-context",
+        "profile": "security-radar"
+      },
       {
         "name": "Kubernetes Blog — Work",
         "url": "https://kubernetes.io/feed.xml",
@@ -280,7 +315,11 @@
     "max_items": null,
     "group_by": "profile",
     "profile_order": ["work-radar", "personal-radar", "security-radar"],
-    "category_groups": {},
+    "category_groups": {
+      "work": {"name": "Work Radar", "limit": 30, "categories": ["work-radar"]},
+      "personal": {"name": "Personal Radar", "limit": 30, "categories": ["personal-radar"]},
+      "security": {"name": "Security Radar", "limit": 30, "categories": ["security-radar"]}
+    },
     "default_group": "other",
     "default_group_limit": null
   },
