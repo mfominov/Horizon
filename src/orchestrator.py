@@ -31,6 +31,7 @@ from .scrapers.openbb import OpenBBScraper
 from .scrapers.ossinsight import OSSInsightScraper
 from .scrapers.gdelt import GDELTScraper
 from .scrapers.google_news import GoogleNewsScraper
+from .scrapers.security import SecurityScraper
 from .ai.client import AIClient, create_ai_client
 from .ai.errors import AIProviderUnavailableError
 from .ai.analyzer import ContentAnalyzer
@@ -458,6 +459,11 @@ class HorizonOrchestrator:
         self.last_fetch_report = None
         async with httpx.AsyncClient(timeout=30.0) as client:
             tasks = []
+            security_scraper = None
+            security_config = getattr(self.config.sources, "security", None)
+            if security_config and security_config.enabled:
+                security_scraper = SecurityScraper(security_config, client)
+                tasks.append(self._fetch_with_progress("Security Advisories", security_scraper, since))
 
             # GitHub sources
             if self.config.sources.github:
@@ -547,6 +553,8 @@ class HorizonOrchestrator:
             for outcome in outcomes:
                 all_items.extend(outcome.items)
 
+            if security_scraper:
+                security_scraper.annotate_kev(all_items)
             return all_items
 
     async def _fetch_with_progress(

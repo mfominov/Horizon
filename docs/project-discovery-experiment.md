@@ -14,6 +14,17 @@ This fork evaluates Horizon as the Project Discovery MVP without changing Horizo
   exploitation, and remediation evidence. Its score is review priority, not
   proof that the deployed environment is vulnerable.
 - Profile thresholds are zero so the first experiment retains low scores for comparison.
+- Each radar keeps up to 30 items using profile quotas and no global cap.
+  The maximum is 90 items, and Telegram paginates each radar as needed.
+- Security feeds include Debian advisories, the Kubernetes official CVE feed,
+  Habr Information Security and OpenNET. `sources.security` adds GitHub-reviewed
+  advisories for Go, pip, npm and GitHub Actions and new CISA KEV entries. The full
+  KEV catalog annotates CVE mentions across collected sources before AI scoring.
+  CISA's official GitHub mirror is used if the canonical feed is unavailable.
+  Each GitHub ecosystem has bounded cursor pagination (default 3 x 100 records).
+  A reached page limit is a visible source failure, never a silent truncation.
+  KEV uses the catalog addition date, and GitHub includes updated advisories.
+  New dependencies require no extra package or token scopes.
 - Output remains Horizon's local Markdown digest. No PostgreSQL or feedback workflow is added.
 - Webhook validation is dry-run only. The example URL must never be used for a real send.
 

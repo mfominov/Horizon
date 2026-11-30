@@ -22,6 +22,7 @@ class SourceType(str, Enum):
     OSSINSIGHT = "ossinsight"
     GDELT = "gdelt"
     GOOGLE_NEWS = "google_news"
+    SECURITY = "security"
 
 
 class SourceDefinition(NamedTuple):
@@ -49,6 +50,7 @@ SOURCE_REGISTRY = {
     SourceType.OSSINSIGHT.value: SourceDefinition("ossinsight"),
     SourceType.GDELT.value: SourceDefinition("gdelt"),
     SourceType.GOOGLE_NEWS.value: SourceDefinition("google_news"),
+    SourceType.SECURITY.value: SourceDefinition("security"),
 }
 
 ProfileRoute = Optional[Union[str, List[str]]]
@@ -595,6 +597,20 @@ class GoogleNewsConfig(BaseModel):
     profile: ProfileRoute = None
 
 
+class SecuritySourceConfig(BaseModel):
+    """Official vulnerability data, independently routed to Security Radar."""
+
+    enabled: bool = False
+    kev_enabled: bool = True
+    github_advisories_enabled: bool = True
+    ecosystems: List[Literal["go", "pip", "npm", "actions"]] = Field(
+        default_factory=lambda: ["go", "pip", "npm", "actions"], min_length=1
+    )
+    token_env: str = "GITHUB_TOKEN"
+    max_pages_per_ecosystem: int = Field(default=3, ge=1, le=10)
+    profile: str = "security-radar"
+
+
 class SourcesConfig(BaseModel):
     """All sources configuration."""
 
@@ -610,6 +626,7 @@ class SourcesConfig(BaseModel):
     ossinsight: OSSInsightConfig = Field(default_factory=OSSInsightConfig)
     gdelt: Optional[GDELTConfig] = None
     google_news: Optional[GoogleNewsConfig] = None
+    security: Optional[SecuritySourceConfig] = None
 
 
 class WebhookConfig(BaseModel):
