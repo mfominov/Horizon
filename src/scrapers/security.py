@@ -109,6 +109,7 @@ class SecurityScraper(BaseScraper):
                     author="GitHub Advisory Database", published_at=updated,
                     profile=self.settings.profile,
                     metadata={"category": "cve", "ecosystem": ecosystem,
+                              "security_packages": [v["package"] for v in (advisory.get("vulnerabilities") or []) if isinstance(v, dict) and isinstance(v.get("package"), dict)],
                               "cve_ids": [advisory["cve_id"]] if advisory.get("cve_id") else [],
                               "advisory_url": advisory["html_url"]},
                 ))

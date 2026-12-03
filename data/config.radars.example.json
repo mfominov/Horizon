@@ -17,15 +17,15 @@
     "profile_settings": {
       "work-radar": {
         "threshold": 0,
-        "topic_dedup": false
+        "topic_dedup": true
       },
       "personal-radar": {
         "threshold": 0,
-        "topic_dedup": false
+        "topic_dedup": true
       },
       "security-radar": {
         "threshold": 0,
-        "topic_dedup": false
+        "topic_dedup": true
       }
     }
   },
@@ -844,6 +844,7 @@
     "time_window_hours": 24
   },
   "digest": {
+    "group_related": true,
     "max_items": null,
     "group_by": "profile",
     "profile_order": ["work-radar", "personal-radar", "security-radar"],

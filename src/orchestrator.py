@@ -40,6 +40,7 @@ from .ai.enricher import ContentEnricher, EnrichmentBatchResult
 from .ai.tokens import get_usage_snapshot
 from .processing import ProfileRegistry
 from .processing.content import COMMENTS_MARKER, split_content
+from .processing.stories import conflicting_events, group_digest_stories, record_members
 from .processing.tools import ToolRegistry
 
 
@@ -763,6 +764,11 @@ class HorizonOrchestrator:
             })
             if len(members) < 2:
                 continue
+            roots = {find(idx) for idx in members}
+            combined = [idx for idx in range(len(items)) if find(idx) in roots]
+            if any(conflicting_events(items[a], items[b])
+                   for pos, a in enumerate(combined) for b in combined[pos + 1:]):
+                continue
             grouped.update(members)
             for idx in members[1:]:
                 parent[find(idx)] = find(members[0])
@@ -776,6 +782,7 @@ class HorizonOrchestrator:
             # Highest analysis score wins; ties keep the earlier (higher-ranked) item
             primary_idx = min(members, key=lambda idx: (-score_of(idx), idx))
             primary = items[primary_idx]
+            record_members(primary, [items[idx] for idx in members])
             for dup_idx in members:
                 if dup_idx == primary_idx:
                     continue
@@ -960,6 +967,8 @@ class HorizonOrchestrator:
         one configured group, the first group in config order wins.
         """
         digest = self.config.digest
+        if digest.group_related:
+            items = group_digest_stories(items)
         groups = digest.category_groups
         max_items = digest.max_items
 

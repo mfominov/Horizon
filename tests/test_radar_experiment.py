@@ -20,7 +20,7 @@ def test_each_radar_retains_30_items_despite_other_profile_scores(monkeypatch):
         for ordinal in range(35):
             items.append(ContentItem(
                 id=f"{profile}:{ordinal}", source_type=SourceType.RSS,
-                title="Example", url="https://example.com", published_at=datetime.now(timezone.utc),
+                title=f"Example {ordinal}", url=f"https://example.com/{profile}/{ordinal}", published_at=datetime.now(timezone.utc),
                 profile=profile, processing=ProcessingResult(
                     classification=ClassificationResult(profile=profile, method="source_override"),
                     analysis=ContentAnalysis(score=9-index, reason="Evidence", summary="Summary"),

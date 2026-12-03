@@ -28,6 +28,9 @@ GitHub discovery независимо оценивает кандидата во
 - Profile thresholds are zero so the first experiment retains low scores for comparison.
 - Each radar keeps up to 30 items using profile quotas and no global cap.
   The maximum is 90 items, and Telegram paginates each radar as needed.
+- Radar profiles enable semantic deduplication and `digest.group_related`.
+  Quotas count stories/bundles; individual CVEs, releases and source links are
+  retained. See [digest-grouping.md](digest-grouping.md).
 - Security feeds include Debian advisories, the Kubernetes official CVE feed,
   Habr Information Security and OpenNET. `sources.security` adds GitHub-reviewed
   advisories for Go, pip, npm and GitHub Actions and new CISA KEV entries. The full

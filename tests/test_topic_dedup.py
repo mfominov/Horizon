@@ -67,6 +67,22 @@ def test_primary_is_highest_score_regardless_of_model_order(monkeypatch) -> None
     assert [item.id for item in result] == ["high"]
 
 
+def test_model_cannot_remove_distinct_cves_or_merge_them_via_an_unlabelled_item(monkeypatch):
+    a, b, bridge = make_item("a", 9), make_item("b", 8), make_item("article", 7)
+    a.title, b.title = "CVE-2026-140234: tar crash", "CVE-2026-140235: tar traversal"
+    result = run_dedup(monkeypatch, [a, b, bridge], {"duplicates": [[0, 2], [2, 1]]})
+    assert {item.id for item in result} == {"a", "b"}
+    assert len(result[0].metadata["digest_members"]) == 2
+
+
+def test_model_cannot_remove_different_release_versions(monkeypatch):
+    a, b = make_item("a", 9), make_item("b", 8)
+    for row, tag in ((a, "v3.6.4"), (b, "v3.5.10")):
+        row.source_type = SourceType.GITHUB
+        row.metadata.update(repo="argoproj/argo-cd", tag=tag, prerelease=False)
+    assert len(run_dedup(monkeypatch, [a, b], {"duplicates": [[0, 1]]})) == 2
+
+
 def test_invalid_indices_are_ignored(monkeypatch) -> None:
     items = [make_item(str(i), 9.0 - i) for i in range(3)]
     response = {"duplicates": [[True, 2], [2, 99], ["1", 2], "x", [1]]}
