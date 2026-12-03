@@ -8,6 +8,7 @@ from urllib.parse import quote, urlsplit
 
 from .localization import normalize_language
 from ..models import ContentItem
+from ..processing.stories import canonical_url, digest_title
 
 
 _CJK = r"[\u4e00-\u9fff\u3400-\u4dbf]"
@@ -45,6 +46,52 @@ def _pangu(text: str) -> str:
     text = re.sub(rf"({_CJK})({_ASCII})", r"\1 \2", text)
     text = re.sub(rf"({_ASCII})({_CJK})", r"\1 \2", text)
     return text
+
+
+def _story_references(item: ContentItem, language: str, *, compact: bool) -> str:
+    members = item.metadata.get("digest_members", [])
+    if not isinstance(members, list) or len(members) < 2:
+        return ""
+    related = bool(item.metadata.get("digest_group"))
+    links, seen = [], set()
+    for member in members:
+        if not isinstance(member, dict):
+            continue
+        url = _safe_url(member.get("url", ""))
+        if not url:
+            continue
+        if compact and not related and canonical_url(member["url"]) == canonical_url(item.url):
+            continue
+        ids = member.get("identifiers") or []
+        if compact:
+            ids = [value for value in ids if value.startswith("CVE-")] or ids
+        label = member.get("version") or ", ".join(ids)
+        if compact and related and not label:
+            continue
+        if not label:
+            label = (member.get("title") or "Source") if not compact else str(len(links) + 1)
+        label = str(label)
+        if compact:
+            label = label[:96]
+        identity = label if compact and related else url
+        if identity in seen:
+            continue
+        seen.add(identity)
+        links.append(f"[{_escape_markdown(label)}]({url})")
+    if not links:
+        return ""
+    if compact:
+        extra = ""
+        if not related and len(links) > 3:
+            extra = f" (+{len(links) - 3})"
+            links = links[:3]
+        if language == "ru":
+            label = "Ссылки на элементы" if related else "Другие источники"
+        else:
+            label = "Grouped items" if related else "Other sources"
+        return f"\n   ↳ {label}: " + " · ".join(links) + extra
+    heading = "Источники и элементы группы" if language == "ru" else "Sources and grouped items"
+    return f"**{heading}**\n\n" + "\n".join(f"- {link}" for link in links)
 
 
 def _ru_material_genitive(count: int) -> str:
@@ -187,7 +234,7 @@ class DailySummarizer:
                         global_index=global_index,
                         group_count=len(profile_items),
                         title=normalize_language(
-                            artifact.title if artifact else item.title, language
+                            digest_title(item, language, artifact.title if artifact else item.title), language
                         ),
                         score=(
                             analysis.score
@@ -352,6 +399,12 @@ class DailySummarizer:
             selection = labels["selected_items"].format(
                 total=total_fetched, selected=len(group.items)
             )
+        if any(view_item.item.metadata.get("digest_members") for view_item in group.items):
+            selection = (
+                f"Тем в подборке: {len(group.items)}. Материалов получено: {total_fetched}."
+                if language == "ru"
+                else f"Stories selected: {len(group.items)}. Source items collected: {total_fetched}."
+            )
         header = (
             f"# Horizon {profile_name} - {date}{page_suffix}\n\n"
             f"> {selection}\n\n"
@@ -369,6 +422,7 @@ class DailySummarizer:
             title_link = f"[{title}]({url})" if url else title
             entries.append(
                 f"{view_item.index}. \u2b50\ufe0f {view_item.score}/10 — {title_link}"
+                + _story_references(view_item.item, language, compact=True)
             )
 
         return normalize_language(header + "\n".join(entries), language)
@@ -414,7 +468,7 @@ class DailySummarizer:
         """Format a single ContentItem into Markdown."""
         artifact = item.processing.artifacts.get(language) if item.processing else None
         analysis = item.processing.analysis if item.processing else None
-        _title = title_override or (artifact.title if artifact else item.title)
+        _title = digest_title(item, language, title_override or (artifact.title if artifact else item.title))
         title = _escape_markdown(_title)
         raw_url = str(item.url)
         url = _safe_url(raw_url)
@@ -481,6 +535,9 @@ class DailySummarizer:
         if primary_content.strip():
             lines.extend(["", primary_content])
         lines.extend(["", source_line])
+        story_references = _story_references(item, language, compact=False)
+        if story_references:
+            lines.extend(["", story_references])
 
         if artifact:
             for block in artifact.blocks:
