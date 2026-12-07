@@ -140,10 +140,12 @@ def test_experiment_routes_ai_platform_and_security_sources(monkeypatch):
     assert feeds["Backstage Blog"].profile == "personal-radar"
     for name in ("Debian Security Advisories", "Kubernetes Official CVE Feed",
                  "Ubuntu Security Notices", "CISA Cybersecurity Advisories",
-                 "Microsoft Security Response Center", "PortSwigger Research",
+                 "PortSwigger Research",
                  "Trail of Bits", "BleepingComputer", "Krebs on Security"):
         assert feeds[name].profile == "security-radar"
         assert feeds[name].enabled
+    assert not feeds["Microsoft Security Response Center"].enabled
+    assert config.sources.security.msrc_enabled
     for name in ("WIRED", "Ars Technica", "Martin Fowler", "AWS Architecture",
                  "AWS Cloud Operations", "AWS Security", "AWS What's New",
                  "The Hacker News"):

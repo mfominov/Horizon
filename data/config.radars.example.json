@@ -38,6 +38,7 @@
       "enabled": true,
       "kev_enabled": true,
       "github_advisories_enabled": true,
+      "msrc_enabled": true,
       "ecosystems": ["go", "pip", "npm", "actions"],
       "profile": "security-radar",
       "poc": {"enabled": true, "max_cves": 20, "profile": "security-poc"}
@@ -345,7 +346,7 @@
       {
         "name": "Microsoft Security Response Center",
         "url": "https://api.msrc.microsoft.com/update-guide/rss",
-        "enabled": true,
+        "enabled": false,
         "category": "security-advisory",
         "profile": "security-radar"
       },
