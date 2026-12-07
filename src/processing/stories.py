@@ -191,6 +191,12 @@ def group_digest_stories(items: list[ContentItem]) -> list[ContentItem]:
 
 
 def digest_title(item: ContentItem, language: str, fallback: str) -> str:
+    if item.metadata.get("category") == "cve-poc" and item.metadata.get("poc"):
+        cve = ", ".join(item.metadata.get("cve_ids", []))
+        label = "PoC не проверен" if language == "ru" else "PoC unverified"
+        context = item.metadata["poc"].get("context_title", item.title)
+        context = re.sub(rf"^{re.escape(cve)}[\s:—-]*", "", str(context), flags=re.I)
+        return f"{cve}: {label} — {context}"
     group = item.metadata.get("digest_group")
     if not isinstance(group, dict) or group.get("kind") not in {"releases", "advisories"}:
         return fallback

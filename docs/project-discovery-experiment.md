@@ -25,9 +25,11 @@ GitHub discovery независимо оценивает кандидата во
 - Security Radar prioritizes fresh, actionable CVEs with affected-version,
   exploitation, and remediation evidence. Its score is review priority, not
   proof that the deployed environment is vulnerable.
-- Profile thresholds are zero so the first experiment retains low scores for comparison.
-- Each radar keeps up to 30 items using profile quotas and no global cap.
-  The maximum is 90 items, and Telegram paginates each radar as needed.
+- Work, Platform and Security require a score of at least 6/10 and keep up to
+  20 stories each. These are ceilings; weak items never fill unused places.
+- A separate `security-poc` profile has a 5-item quota and the same 6/10 filter.
+  The maximum is 65 stories across four notifications, with Telegram pagination
+  when needed. See [security-poc.md](security-poc.md) for evidence and coverage limits.
 - Radar profiles enable semantic deduplication and `digest.group_related`.
   Quotas count stories/bundles; individual CVEs, releases and source links are
   retained. See [digest-grouping.md](digest-grouping.md).

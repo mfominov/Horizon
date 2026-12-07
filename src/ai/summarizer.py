@@ -49,6 +49,14 @@ def _pangu(text: str) -> str:
 
 
 def _story_references(item: ContentItem, language: str, *, compact: bool) -> str:
+    poc = item.metadata.get("poc")
+    if item.metadata.get("category") == "cve-poc" and isinstance(poc, dict):
+        labels = ("Контекст CVE", "Каталог PoC") if language == "ru" else ("CVE context", "PoC catalog")
+        links = [f"[{label}]({url})" for label, key in zip(labels, ("advisory_url", "catalog_url"))
+                 if (url := _safe_url(poc.get(key, "")))]
+        if compact:
+            return "\n   ↳ " + " · ".join(links) if links else ""
+        return "\n".join(f"- {link}" for link in links)
     members = item.metadata.get("digest_members", [])
     if not isinstance(members, list) or len(members) < 2:
         return ""

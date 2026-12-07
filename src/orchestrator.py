@@ -32,6 +32,7 @@ from .scrapers.ossinsight import OSSInsightScraper
 from .scrapers.gdelt import GDELTScraper
 from .scrapers.google_news import GoogleNewsScraper
 from .scrapers.security import SecurityScraper
+from .scrapers.security_poc import SecurityPoCScraper
 from .ai.client import AIClient, create_ai_client
 from .ai.errors import AIProviderUnavailableError
 from .ai.analyzer import ContentAnalyzer
@@ -556,6 +557,13 @@ class HorizonOrchestrator:
 
             if security_scraper:
                 security_scraper.annotate_kev(all_items)
+            poc_config = getattr(security_config, "poc", None)
+            if all_items and security_config and security_config.enabled and poc_config and poc_config.enabled:
+                outcome = await self._fetch_with_progress(
+                    "Security PoC", SecurityPoCScraper(poc_config, client, all_items), since
+                )
+                self.last_fetch_report.outcomes.append(outcome)
+                all_items.extend(outcome.items)
             return all_items
 
     async def _fetch_with_progress(

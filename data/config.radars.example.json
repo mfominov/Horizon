@@ -16,17 +16,18 @@
     "default_profile": "work-radar",
     "profile_settings": {
       "work-radar": {
-        "threshold": 0,
+        "threshold": 6,
         "topic_dedup": true
       },
       "personal-radar": {
-        "threshold": 0,
+        "threshold": 6,
         "topic_dedup": true
       },
       "security-radar": {
-        "threshold": 0,
+        "threshold": 6,
         "topic_dedup": true
-      }
+      },
+      "security-poc": {"threshold": 6, "topic_dedup": false}
     }
   },
   "display": {
@@ -38,7 +39,8 @@
       "kev_enabled": true,
       "github_advisories_enabled": true,
       "ecosystems": ["go", "pip", "npm", "actions"],
-      "profile": "security-radar"
+      "profile": "security-radar",
+      "poc": {"enabled": true, "max_cves": 20, "profile": "security-poc"}
     },
     "github": [
       {
@@ -847,23 +849,24 @@
     "group_related": true,
     "max_items": null,
     "group_by": "profile",
-    "profile_order": ["work-radar", "personal-radar", "security-radar"],
+    "profile_order": ["work-radar", "personal-radar", "security-radar", "security-poc"],
     "category_groups": {
       "work": {
         "name": "Work Radar — AIOps и трансформация",
-        "limit": 30,
+        "limit": 20,
         "categories": ["work-radar"]
       },
       "personal": {
         "name": "Platform Radar",
-        "limit": 30,
+        "limit": 20,
         "categories": ["personal-radar"]
       },
       "security": {
         "name": "Security Radar",
-        "limit": 30,
+        "limit": 20,
         "categories": ["security-radar"]
-      }
+      },
+      "poc": {"name": "CVE PoC — на проверку", "limit": 5, "categories": ["security-poc"]}
     },
     "default_group": "other",
     "default_group_limit": null
