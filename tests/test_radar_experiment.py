@@ -11,7 +11,27 @@ from src.storage.manager import _expand_env_vars
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_each_radar_retains_30_items_despite_other_profile_scores(monkeypatch):
+def test_radar_notifications_drop_scores_below_six_and_cap_main_groups_at_twenty(monkeypatch):
+    config = load_radar_config(monkeypatch)
+    orchestrator = object.__new__(HorizonOrchestrator)
+    orchestrator.config = config
+    for profile in ("work-radar", "personal-radar", "security-radar"):
+        assert config.processing.profile_settings[profile].threshold == 6
+        rows = [ContentItem(
+            id=f"{profile}:{score}", source_type=SourceType.RSS,
+            title="Fixture", url="https://example.com/fixture",
+            published_at=datetime.now(timezone.utc), profile=profile,
+            processing=ProcessingResult(
+                classification=ClassificationResult(profile=profile, method="source_override"),
+                analysis=ContentAnalysis(score=score, reason="Fixture", summary="Fixture"),
+            ),
+        ) for score in (0, 3, 5.9, 6, 8)]
+        assert [x.processing.analysis.score for x in rows if orchestrator.passes_profile_filter(x)] == [6, 8]
+    assert {key: value.limit for key, value in config.digest.category_groups.items()
+            if key != "poc"} == {"work": 20, "personal": 20, "security": 20}
+
+
+def test_each_radar_has_independent_twenty_item_quota_and_poc_has_five(monkeypatch):
     config = load_radar_config(monkeypatch)
     orchestrator = object.__new__(HorizonOrchestrator)
     orchestrator.config = config
@@ -27,9 +47,34 @@ def test_each_radar_retains_30_items_despite_other_profile_scores(monkeypatch):
                 ),
             ))
     result = orchestrator.apply_balanced_digest(items, log=False)
-    assert len(result.items) == 90
+    assert len(result.items) == 65
     for profile in config.digest.profile_order:
-        assert sum(item.profile == profile for item in result.items) == 30
+        assert sum(item.profile == profile for item in result.items) == (5 if profile == "security-poc" else 20)
+
+
+def test_pipeline_does_not_fill_empty_places_with_weak_items(monkeypatch):
+    import asyncio
+
+    config = load_radar_config(monkeypatch)
+    orchestrator = object.__new__(HorizonOrchestrator)
+    orchestrator.config = config
+    rows = []
+    for profile in config.digest.profile_order:
+        for number, score in enumerate([8, 6, 5.9, 3, 0]):
+            rows.append(ContentItem(
+                id=f"{profile}:{number}", source_type=SourceType.RSS,
+                title=f"Fixture {number}", url=f"https://example.com/{profile}/{number}",
+                published_at=datetime.now(timezone.utc), profile=profile,
+                processing=ProcessingResult(
+                    classification=ClassificationResult(profile=profile, method="source_override"),
+                    analysis=ContentAnalysis(score=score, reason="Fixture", summary="Fixture"),
+                ),
+            ))
+    selected = asyncio.run(orchestrator.filter_items(rows, topic_dedup=False, log=False))
+    assert len(selected.items) == 8
+    assert all(x.processing.analysis.score >= 6 for x in selected.items)
+    assert all(sum(x.profile == profile for x in selected.items) == 2
+               for profile in config.digest.profile_order)
 
 
 def load_radar_config(monkeypatch) -> Config:
@@ -39,7 +84,7 @@ def load_radar_config(monkeypatch) -> Config:
     return Config.model_validate(_expand_env_vars(raw))
 
 
-def test_radar_config_uses_openrouter_and_three_explicit_profiles(monkeypatch):
+def test_radar_config_uses_openrouter_and_four_explicit_profiles(monkeypatch):
     config = load_radar_config(monkeypatch)
     registry = ProfileRegistry.load(ROOT / "profiles", config.processing.default_profile)
 
@@ -51,10 +96,13 @@ def test_radar_config_uses_openrouter_and_three_explicit_profiles(monkeypatch):
         "work-radar",
         "personal-radar",
         "security-radar",
+        "security-poc",
     ]
     assert registry.get("work-radar").analysis_prompt
     assert registry.get("personal-radar").analysis_prompt
     assert registry.get("security-radar").analysis_prompt
+    assert registry.get("security-poc").analysis_prompt
+    assert config.sources.security.poc.enabled
     registry.validate_source_references(config.sources.model_dump(mode="json"))
 
 
@@ -113,7 +161,7 @@ def test_experiment_routes_ai_platform_and_security_sources(monkeypatch):
     assert not config.sources.telegram_user.enabled
 
 
-def test_current_profiles_render_three_paginated_source_linked_notifications(monkeypatch):
+def test_current_profiles_render_four_source_linked_notifications(monkeypatch):
     from src.ai.summarizer import DailySummarizer
     from src.services.webhook import WebhookNotifier, _rendered_message_length
 
@@ -134,23 +182,25 @@ def test_current_profiles_render_three_paginated_source_linked_notifications(mon
                 analysis=ContentAnalysis(score=8, reason="Evidence", summary="Summary"),
             ),
         )
-        for profile in config.digest.profile_order for number in range(30)
+        for profile in config.digest.profile_order
+        for number in range(5 if profile == "security-poc" else 20)
     ]
     messages = WebhookNotifier(config.webhook).build_daily_summary_messages(
-        summary="", important_items=items, all_items_count=90,
+        summary="", important_items=items, all_items_count=65,
         date="2026-11-30", lang="ru", summarizer=summarizer,
     )
     expected_names = {
         "work-radar": "Work Radar — AIOps и трансформация",
         "personal-radar": "Platform Radar",
         "security-radar": "Security Radar",
+        "security-poc": "CVE PoC — на проверку",
     }
     for profile, name in expected_names.items():
         pages = [m for m in messages if m["item_profile"] == profile]
-        assert len(pages) > 1
+        assert len(pages) >= 1 if profile == "security-poc" else len(pages) > 1
         assert all(name in m["message_title"] for m in pages)
         joined = "\n".join(m["summary"] for m in pages)
-        for number in range(30):
+        for number in range(5 if profile == "security-poc" else 20):
             assert joined.count(f"(https://example.com/{profile}/{number})") == 1
     assert all(_rendered_message_length(m["summary"], "telegram") <= 3500 for m in messages)
     assert "Personal Radar" not in "\n".join(m["summary"] for m in messages)

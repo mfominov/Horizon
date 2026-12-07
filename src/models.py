@@ -597,6 +597,14 @@ class GoogleNewsConfig(BaseModel):
     profile: ProfileRoute = None
 
 
+class SecurityPoCConfig(BaseModel):
+    """Catalog lookups for CVEs already present in the collection window."""
+
+    enabled: bool = False
+    max_cves: int = Field(default=20, ge=1, le=50)
+    profile: str = "security-poc"
+
+
 class SecuritySourceConfig(BaseModel):
     """Official vulnerability data, independently routed to Security Radar."""
 
@@ -609,6 +617,7 @@ class SecuritySourceConfig(BaseModel):
     token_env: str = "GITHUB_TOKEN"
     max_pages_per_ecosystem: int = Field(default=3, ge=1, le=10)
     profile: str = "security-radar"
+    poc: Optional[SecurityPoCConfig] = None
 
 
 class SourcesConfig(BaseModel):
