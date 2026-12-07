@@ -1,5 +1,6 @@
-"""CISA KEV and GitHub-reviewed security advisories."""
+"""CISA KEV, GitHub-reviewed advisories and Microsoft vendor advisories."""
 
+import asyncio
 import json
 import os
 import re
@@ -15,6 +16,7 @@ from ..models import ContentItem, SecuritySourceConfig, SourceType
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 KEV_MIRROR = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
 ADVISORIES_URL = "https://api.github.com/advisories"
+MSRC_URL = "https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability"
 CVE_PATTERN = re.compile(r"\bCVE-\d{4}-\d{4,19}\b", re.IGNORECASE)
 
 
@@ -39,8 +41,115 @@ class SecurityScraper(BaseScraper):
                     f"GitHub Advisories/{ecosystem}",
                     self._fetch_advisories(ecosystem, since),
                 )
+        if self.settings.msrc_enabled:
+            msrc = await self._fetch_msrc(since)
+            result.items.extend(msrc.items)
+            result.failures.update(msrc.failures)
+            result.successful += msrc.successful
         # A GHSA can affect several ecosystems. Preserve one item per advisory.
         result.items = list({item.id: item for item in result.items}.values())
+        return result
+
+    async def _msrc_request(self, params: dict) -> httpx.Response:
+        for attempt in range(2):
+            try:
+                response = await self.client.get(
+                    MSRC_URL, params=params, headers={"Accept": "application/json"},
+                    timeout=httpx.Timeout(30.0, connect=10.0), follow_redirects=False,
+                )
+                response.raise_for_status()
+                return response
+            except (httpx.ConnectError, httpx.TimeoutException, httpx.HTTPStatusError) as exc:
+                if attempt or (isinstance(exc, httpx.HTTPStatusError)
+                               and exc.response.status_code < 500):
+                    raise
+                await asyncio.sleep(1)
+
+    def _msrc_item(self, row: dict, since: datetime) -> ContentItem | None:
+        cve = row["cveNumber"]
+        if not isinstance(cve, str) or not CVE_PATTERN.fullmatch(cve):
+            raise ValueError("Invalid MSRC CVE identifier")
+        cve = cve.upper()
+        title = row["cveTitle"]
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("Missing MSRC advisory title")
+        released = parse_time(row["releaseDate"])
+        revised = parse_time(row.get("latestRevisionDate") or row["releaseDate"])
+        stamp = max(released, revised).astimezone(timezone.utc)
+        if stamp < since:
+            return None
+        url = f"https://msrc.microsoft.com/update-guide/vulnerability/{cve}"
+        return ContentItem(
+            id=f"security:msrc:{cve}", source_type=SourceType.SECURITY,
+            title=f"{cve}: {title}", url=url, published_at=stamp,
+            content=("Microsoft vendor advisory. releaseDate is publication; "
+                     "latestRevisionDate is revision, not a new disclosure. "
+                     "exploited is Microsoft's assessment, not CISA KEV membership.\n"
+                     + json.dumps(row, ensure_ascii=False)),
+            author="Microsoft Security Update Guide", profile=self.settings.profile,
+            metadata={"category": "cve", "source_name": "Microsoft SUG",
+                      "cve_ids": [cve], "advisory_url": url,
+                      "msrc": {"severity": row.get("severity"),
+                               "exploited": row.get("exploited"),
+                               "base_score": row.get("baseScore"),
+                               "published_at": released.isoformat(),
+                               "updated_at": revised.isoformat()}},
+        )
+
+    async def _fetch_msrc(self, since: datetime) -> FetchResult:
+        result = FetchResult()
+        stamp = since.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        params = {"$filter": f"releaseDate ge {stamp} or latestRevisionDate ge {stamp}",
+                  # Bulk edits of old CVEs must not displace new disclosures.
+                  "$orderby": "releaseDate desc", "$top": 100, "$skip": 0,
+                  "$count": "true"}
+        seen, emitted = set(), set()
+        for page in range(1, self.settings.msrc_max_pages + 1):
+            try:
+                response = await self._msrc_request(params)
+                payload = response.json()
+                rows = payload["value"]
+                if not isinstance(rows, list):
+                    raise ValueError("Invalid MSRC value array")
+                count = payload.get("@odata.count")
+                if count is not None and (type(count) is not int or count < 0):
+                    raise ValueError("Invalid MSRC total count")
+            except Exception as exc:
+                result.fail(f"MSRC/page:{page}", exc)
+                return result
+            page_ids, valid = set(), 0
+            for index, row in enumerate(rows, 1):
+                try:
+                    item = self._msrc_item(row, since)
+                    identity = row["cveNumber"].upper()
+                    page_ids.add(identity)
+                    valid += 1
+                    if item and identity not in emitted:
+                        result.items.append(item)
+                        emitted.add(identity)
+                except Exception as exc:
+                    result.fail(f"MSRC/page:{page}/entry:{index}", exc)
+            if page_ids and page_ids <= seen:
+                result.fail("MSRC", ValueError("MSRC pagination made no progress"))
+                return result
+            seen.update(page_ids)
+            params["$skip"] += len(rows)
+            if count is not None and count < params["$skip"]:
+                result.fail("MSRC", ValueError("MSRC total count contradicts page size"))
+                return result
+            more = (bool(payload.get("@odata.nextLink"))
+                    or (count > params["$skip"] if count is not None
+                        else len(rows) == params["$top"]))
+            if not rows:
+                if more:
+                    result.fail("MSRC", ValueError("MSRC empty page with continuation"))
+                    return result
+            result.successful += int(not rows or valid > 0)
+            if not more:
+                return result
+            # Only advance our offset on the fixed Microsoft endpoint; never
+            # follow a URL supplied in @odata.nextLink.
+        result.fail("MSRC", ValueError("MSRC page limit reached; increase msrc_max_pages"))
         return result
 
     async def _fetch_kev(self, since: datetime) -> list[ContentItem]:

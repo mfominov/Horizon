@@ -611,6 +611,8 @@ class SecuritySourceConfig(BaseModel):
     enabled: bool = False
     kev_enabled: bool = True
     github_advisories_enabled: bool = True
+    msrc_enabled: bool = False
+    msrc_max_pages: int = Field(default=3, ge=1, le=10)
     ecosystems: List[Literal["go", "pip", "npm", "actions"]] = Field(
         default_factory=lambda: ["go", "pip", "npm", "actions"], min_length=1
     )

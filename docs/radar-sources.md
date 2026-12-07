@@ -1,9 +1,10 @@
 # Источники Work / Platform / Security
 
-Конфигурационный эксперимент от 30 ноября 2026 года. Лимит результата — до 30
-материалов на радар, общий лимит отключён. Это предел выдачи, а не числа запросов
+Конфигурационный эксперимент начат 30 ноября 2026 года. С 7 декабря лимит — до 20
+тем на каждый радар, отдельно до 5 PoC для CVE, порог 6/10; общий лимит отключён.
+Подробности: [контракт компактных радаров](security-poc.md).
+Это предел выдачи, а не числа запросов
 к LLM. С расширением источников стоимость и длительность обработки могут вырасти.
-Порог оценки пока равен нулю: низкие оценки нужны для проверки качества отбора.
 
 ## Work Radar — AIOps и трансформация
 
@@ -34,7 +35,9 @@ Kubernetes, IaC, observability и интеграцию инструментов.
 ## Security Radar
 
 Сохраняются CISA advisories и KEV, Ubuntu, Debian, Kubernetes CVE, GitHub Security,
-GitHub Advisory Database, Google Project Zero и Habr ИБ. Добавлены MSRC,
+GitHub Advisory Database, Google Project Zero и Habr ИБ. Для MSRC используется
+прямой SUG JSON API вместо RSS; [границы и проверка](msrc-advisories.md).
+Добавлены
 PortSwigger Research, Trail of Bits, BleepingComputer и Krebs on Security.
 OpenNET, Cloudflare и широкие технологические источники также допускают
 классификацию в Security. Новостная публикация не заменяет бюллетень вендора:
