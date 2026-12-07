@@ -45,7 +45,7 @@ def catalog_links(text: str, cve: str) -> list[str]:
                     or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", path[0])
                     or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", path[1])):
                 continue
-            if cve not in {x.upper() for x in CVE_PATTERN.findall(path[1])}:
+            if not re.search(rf"(?<![A-Za-z0-9]){re.escape(cve)}(?![A-Za-z0-9])", path[1], re.I):
                 continue
             url = f"https://github.com/{path[0]}/{path[1]}"
             if url.casefold() not in {x.casefold() for x in links}:

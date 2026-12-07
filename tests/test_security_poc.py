@@ -78,6 +78,12 @@ def test_catalog_is_cve_specific_and_ignores_general_lists_and_unsafe_links():
         catalog_links(f"### [{CVE}](https://example.com)", CVE)
 
 
+@pytest.mark.parametrize("name", [f"PoC_{CVE}", f"{CVE}_PoC", f"{CVE}-PoC"])
+def test_repository_name_separators_preserve_exact_cve_match(name):
+    text = catalog().replace(f"researcher/{CVE}", f"researcher/{name}")
+    assert catalog_links(text, CVE)[0] == f"https://github.com/researcher/{name}"
+
+
 def test_only_current_unique_cves_are_queried_and_no_code_or_credentials_are_requested(monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "fixture-token-never-sent")
     requests = []
