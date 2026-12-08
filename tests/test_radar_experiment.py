@@ -103,6 +103,7 @@ def test_radar_config_uses_openrouter_and_four_explicit_profiles(monkeypatch):
     assert registry.get("security-radar").analysis_prompt
     assert registry.get("security-poc").analysis_prompt
     assert config.sources.security.poc.enabled
+    assert config.sources.security.poc.discovery_enabled
     registry.validate_source_references(config.sources.model_dump(mode="json"))
 
 

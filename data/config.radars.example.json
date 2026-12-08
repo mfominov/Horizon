@@ -41,7 +41,7 @@
       "msrc_enabled": true,
       "ecosystems": ["go", "pip", "npm", "actions"],
       "profile": "security-radar",
-      "poc": {"enabled": true, "max_cves": 20, "profile": "security-poc"}
+      "poc": {"enabled": true, "max_cves": 20, "discovery_enabled": true, "discovery_max_repositories": 20, "discovery_max_pages": 2, "profile": "security-poc"}
     },
     "github": [
       {
