@@ -598,10 +598,13 @@ class GoogleNewsConfig(BaseModel):
 
 
 class SecurityPoCConfig(BaseModel):
-    """Catalog lookups for CVEs already present in the collection window."""
+    """CVE catalog lookups and opt-in independent new-repository discovery."""
 
     enabled: bool = False
     max_cves: int = Field(default=20, ge=1, le=50)
+    discovery_enabled: bool = False
+    discovery_max_repositories: int = Field(default=20, ge=1, le=50)
+    discovery_max_pages: int = Field(default=2, ge=1, le=5)
     profile: str = "security-poc"
 
 
