@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/mfominov/Horizon",
+  "namespace": "mfominov",
+  "publish_platforms": "linux/amd64",
+  "default_images": [
+    "horizon"
+  ],
+  "images": {
+    "horizon": {
+      "repository": "horizon",
+      "dockerfile": "Dockerfile",
+      "context": ".",
+      "identity_args": []
+    }
+  }
+}
